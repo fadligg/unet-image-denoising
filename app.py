@@ -23,6 +23,175 @@ SAMPLE_TEST_DIR = Path("data/processed/test/noisy")
 SAMPLE_GT_DIR = Path("data/processed/test/gt")
 
 
+def inject_custom_css() -> None:
+    st.markdown(
+        """
+        <style>
+        .block-container {
+            padding-top: 1.5rem;
+            padding-bottom: 2rem;
+            max-width: 1220px;
+        }
+        .hero-banner {
+            background: linear-gradient(135deg, #0b2545 0%, #134074 52%, #1e6091 100%);
+            border-radius: 16px;
+            padding: 1.5rem 1.8rem;
+            color: #ffffff;
+            margin-bottom: 1.15rem;
+            box-shadow: 0 10px 26px rgba(11, 37, 69, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .hero-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.65rem;
+        }
+        .hero-badge {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #f8fafc;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .hero-title {
+            font-size: 1.65rem;
+            font-weight: 700;
+            line-height: 1.25;
+            margin: 0 0 0.35rem 0;
+            color: #ffffff;
+        }
+        .hero-subtitle {
+            font-size: 0.94rem;
+            color: rgba(241, 245, 249, 0.9);
+            margin: 0;
+            line-height: 1.45;
+        }
+        .kpi-card {
+            background: var(--secondary-background-color);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-left: 4px solid #1e6091;
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .kpi-label {
+            font-size: 0.78rem;
+            opacity: 0.78;
+            margin-bottom: 0.15rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-weight: 600;
+        }
+        .kpi-value {
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .kpi-sub {
+            font-size: 0.78rem;
+            color: #10b981;
+            font-weight: 600;
+            margin-top: 0.15rem;
+        }
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 0.5rem;
+            background: var(--secondary-background-color);
+            padding: 0.35rem;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .stTabs [data-baseweb="tab"] {
+            border-radius: 8px;
+            padding: 0.45rem 1rem;
+            font-weight: 600;
+        }
+        .stTabs [aria-selected="true"] {
+            background: #134074 !important;
+            color: #ffffff !important;
+        }
+        .team-header {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 0.55rem;
+        }
+        .avatar-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+        .role-pill {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            background: rgba(30, 96, 145, 0.15);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+        .col-pill {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            margin-bottom: 0.35rem;
+        }
+        .pill-noisy { background: rgba(239, 68, 68, 0.14); color: #f87171; }
+        .pill-classic { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+        .pill-unet { background: rgba(16, 185, 129, 0.14); color: #34d399; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_hero() -> None:
+    st.markdown(
+        """
+        <div class="hero-banner">
+            <div class="hero-badges">
+                <span class="hero-badge">PyTorch U-Net (31M Params)</span>
+                <span class="hero-badge">Dataset SIDD-CC sRGB</span>
+                <span class="hero-badge">Test PSNR 41.68 dB • SSIM 0.9715</span>
+            </div>
+            <div class="hero-title">Otomatisasi Peningkatan Kualitas Visual &amp; Penghilangan Noise</div>
+            <p class="hero-subtitle">
+                Restorasi citra digital berbasis arsitektur U-Net (Encoder-Decoder, Skip Connections &amp; Residual Learning)
+                dengan perbandingan langsung terhadap filter konvensional serta evaluasi kuantitatif PSNR &amp; SSIM.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_kpi_card(label: str, value: str, sub: str = "") -> None:
+    sub_html = f'<div class="kpi-sub">{sub}</div>' if sub else ""
+    st.markdown(
+        f"""
+        <div class="kpi-card">
+            <div class="kpi-label">{label}</div>
+            <div class="kpi-value">{value}</div>
+            {sub_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 @st.cache_resource
 def load_unet_model(ckpt_path_str: str) -> tuple[UNetDenoiser, dict, torch.device]:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -63,16 +232,17 @@ def render_demo_tab(
     compare_classical: str,
     max_dim: int,
 ) -> None:
-    col_up1, col_up2 = st.columns(2)
-    with col_up1:
-        uploaded_noisy = st.file_uploader(
-            "Unggah Citra Noisy / Low-Light", type=["png", "jpg", "jpeg", "bmp"]
-        )
-    with col_up2:
-        uploaded_gt = st.file_uploader(
-            "(Opsional) Unggah Ground Truth untuk hitung PSNR & SSIM",
-            type=["png", "jpg", "jpeg", "bmp"],
-        )
+    with st.container(border=True):
+        col_up1, col_up2 = st.columns(2)
+        with col_up1:
+            uploaded_noisy = st.file_uploader(
+                "Unggah Citra Noisy / Low-Light", type=["png", "jpg", "jpeg", "bmp"]
+            )
+        with col_up2:
+            uploaded_gt = st.file_uploader(
+                "(Opsional) Unggah Ground Truth untuk hitung PSNR & SSIM",
+                type=["png", "jpg", "jpeg", "bmp"],
+            )
 
     sample_files = sorted(SAMPLE_TEST_DIR.glob("*.png")) if SAMPLE_TEST_DIR.is_dir() else []
     if uploaded_noisy is None and sample_files:
@@ -89,7 +259,10 @@ def render_demo_tab(
         noisy_img = Image.open(uploaded_noisy).convert("RGB")
         gt_img = Image.open(uploaded_gt).convert("RGB") if uploaded_gt is not None else None
     else:
-        st.info("Silakan unggah citra noisy terlebih dahulu untuk memulai proses denoising.")
+        st.info(
+            "Silakan unggah citra noisy (PNG / JPG / BMP) pada kotak di kiri untuk memulai proses denoising. "
+            "Anda juga dapat mengunggah Ground Truth (opsional) di kanan untuk melihat perhitungan PSNR & SSIM."
+        )
         return
 
     if noisy_img is None:
@@ -121,28 +294,36 @@ def render_demo_tab(
 
     cols = st.columns(3 if classical_img is not None else 2)
     with cols[0]:
-        st.subheader("Before (Citra Noisy)")
-        st.image(noisy_img, width="stretch")
+        with st.container(border=True):
+            st.markdown('<span class="col-pill pill-noisy">INPUT</span>', unsafe_allow_html=True)
+            st.subheader("Before (Citra Noisy)")
+            st.image(noisy_img, width="stretch")
     if classical_img is not None:
         with cols[1]:
-            st.subheader(compare_classical)
-            st.image(classical_img, width="stretch")
+            with st.container(border=True):
+                st.markdown('<span class="col-pill pill-classic">PEMBANDING</span>', unsafe_allow_html=True)
+                st.subheader(compare_classical)
+                st.image(classical_img, width="stretch")
         out_col = cols[2]
     else:
         out_col = cols[1]
 
     with out_col:
-        st.subheader("After (U-Net Denoised)")
-        st.image(denoised_img, width="stretch")
-        st.download_button(
-            "Download Hasil Bersih (.png)",
-            data=pil_to_png_bytes(denoised_img),
-            file_name="denoised_unet.png",
-            mime="image/png",
-        )
+        with st.container(border=True):
+            st.markdown('<span class="col-pill pill-unet">DEEP LEARNING</span>', unsafe_allow_html=True)
+            st.subheader("After (U-Net Denoised)")
+            st.image(denoised_img, width="stretch")
+            st.download_button(
+                "Download Hasil Bersih (.png)",
+                data=pil_to_png_bytes(denoised_img),
+                file_name="denoised_unet.png",
+                mime="image/png",
+                type="primary",
+                width="stretch",
+            )
 
     st.caption(
-        f"Waktu inferensi U-Net: {elapsed_ms:.1f} ms | Resolusi: {noisy_img.size[0]}x{noisy_img.size[1]} px"
+        f"Waktu inferensi U-Net: **{elapsed_ms:.1f} ms** | Resolusi proses: **{noisy_img.size[0]} x {noisy_img.size[1]} px**"
     )
 
     if gt_img is not None:
@@ -167,13 +348,17 @@ def render_demo_tab(
 
 
 def render_architecture_tab() -> None:
-    st.subheader("Arsitektur UNetDenoiser")
-    st.markdown(
-        "Model menggunakan arsitektur **U-Net (Encoder-Decoder + Skip Connections)** dengan "
-        "**Residual Learning** (`output = clamp(input + residual, 0, 1)`) dan total sekitar "
-        "**31 juta parameter**."
-    )
+    k1, k2, k3, k4 = st.columns(4)
+    with k1:
+        render_kpi_card("Parameter U-Net", "~31 Juta", "Encoder 64->512 + Bottleneck 1024")
+    with k2:
+        render_kpi_card("Best Val PSNR", "37.67 dB", "Tercapai di Epoch 27 / 30")
+    with k3:
+        render_kpi_card("Test PSNR (300 Patch)", "41.68 dB", "+9.61 dB vs Noisy Input")
+    with k4:
+        render_kpi_card("Test SSIM (300 Patch)", "0.9715", "+0.2683 vs Noisy Input")
 
+    st.subheader("Alur Arsitektur UNetDenoiser")
     col_a, col_b = st.columns([3, 2])
     with col_a:
         st.code(
@@ -198,21 +383,21 @@ Residual  : clamp(Input + Prediksi Residual, 0.0, 1.0)""",
             language="text",
         )
     with col_b:
-        st.markdown("**Konfigurasi Training (Google Colab T4)**")
-        st.markdown(
-            """
+        with st.container(border=True):
+            st.markdown("**Konfigurasi Training (Google Colab Tesla T4)**")
+            st.markdown(
+                """
 - **Dataset:** SIDD-CC sRGB (80 scene)
-- **Split (scene-level):** 70% Train (1.400 patch) / 15% Val (300 patch) / 15% Test (300 patch)
-- **Ukuran Patch:** `256 x 256` px
-- **Augmentasi:** Flip horizontal/vertikal & rotasi 90°/180°/270° sinkron
+- **Scene-Level Split:** 70% Train (1.400) / 15% Val (300) / 15% Test (300)
+- **Patch Size:** `256 x 256` px
+- **Augmentasi:** Flip H/V & Rotasi 90°/180°/270° sinkron
 - **Loss Function:** `0.85 * L1 + 0.15 * SSIMLoss` (FP32)
 - **Optimizer:** `AdamW` (`lr=2e-4`, `weight_decay=1e-4`)
 - **Scheduler:** `CosineAnnealingLR` (30 epoch, `batch_size=16`)
-- **Best Val PSNR:** `37.67 dB` (Epoch 27)
-            """
-        )
+                """
+            )
 
-    st.subheader("Hasil Evaluasi pada 300 Test Patch SIDD-CC")
+    st.subheader("Benchmark Kuantitatif (300 Test Patch SIDD-CC)")
     eval_rows = [
         {"Metode": "Noisy Input (Baseline)", "PSNR (dB)": 32.07, "SSIM": 0.7032, "Selisih PSNR": "-"},
         {"Metode": "Gaussian Filter (5x5)", "PSNR (dB)": 36.88, "SSIM": 0.9001, "Selisih PSNR": "+4.81 dB"},
@@ -222,39 +407,51 @@ Residual  : clamp(Input + Prediksi Residual, 0.0, 1.0)""",
     st.table(eval_rows)
 
     if CURVES_IMG.is_file():
-        st.subheader("Kurva Training & Validasi (30 Epoch)")
-        st.image(str(CURVES_IMG), width="stretch")
+        with st.container(border=True):
+            st.subheader("Kurva Training & Validasi (30 Epoch)")
+            st.image(str(CURVES_IMG), width="stretch")
 
     if EVAL_GRID_IMG.is_file():
-        st.subheader("Contoh Perbandingan Visual (Test Split)")
-        st.image(str(EVAL_GRID_IMG), width="stretch")
+        with st.container(border=True):
+            st.subheader("Contoh Perbandingan Visual (Test Split)")
+            st.image(str(EVAL_GRID_IMG), width="stretch")
 
 
 def render_team_tab() -> None:
-    st.subheader("Tim Pengembang Proyek")
-    st.markdown(
-        "**Mata Kuliah:** Deep Learning (TA 2026/2027)  \n"
-        "**Judul Proyek:** Otomatisasi Peningkatan Kualitas Visual dan Penghilangan Noise Berbasis Deep Learning (U-Net)  \n"
-        "**Repository GitHub:** https://github.com/fadligg/unet-image-denoising"
-    )
+    with st.container(border=True):
+        st.markdown(
+            """
+**Mata Kuliah:** Deep Learning — TA 2026/2027  
+**Judul Proyek:** Otomatisasi Peningkatan Kualitas Visual dan Penghilangan Noise Berbasis Deep Learning (U-Net)  
+**Repository GitHub:** https://github.com/fadligg/unet-image-denoising
+            """
+        )
 
     members = [
         (
+            "AP",
+            "#1d4ed8",
             "Agung Permana",
             "Arsitektur Model & Pipeline Inti",
             "Perancangan arsitektur U-Net residual learning (`src/model.py`), modul dataset (`src/dataset.py`), dan koordinasi proyek.",
         ),
         (
+            "HS",
+            "#0f766e",
             "Hasbi",
             "Strategi Dataset & Training Pipeline",
             "Ekstraksi patch SIDD 256x256, scene-level split anti-leakage (`prepare_sidd_patches.py`), dan konfigurasi training Colab GPU T4.",
         ),
         (
+            "DW",
+            "#7c3aed",
             "Dhowi",
             "Evaluasi & Analisis Eksperimen",
             "Pengujian kuantitatif PSNR/SSIM (`evaluate.py`), benchmarking vs Gaussian/Median Filter, dan analisis performa visual.",
         ),
         (
+            "FZ",
+            "#b45309",
             "Fauzi",
             "Deployment & Aplikasi Web Streamlit",
             "Pengembangan antarmuka interaktif Streamlit (`app.py`), integrasi inferensi padding otomatis, serta publikasi aplikasi.",
@@ -262,11 +459,21 @@ def render_team_tab() -> None:
     ]
 
     cols = st.columns(2)
-    for idx, (name, role, desc) in enumerate(members):
+    for idx, (initials, color, name, role, desc) in enumerate(members):
         with cols[idx % 2]:
             with st.container(border=True):
-                st.markdown(f"### {name}")
-                st.caption(role)
+                st.markdown(
+                    f"""
+                    <div class="team-header">
+                        <div class="avatar-circle" style="background:{color};">{initials}</div>
+                        <div>
+                            <div style="font-size:1.1rem;font-weight:700;line-height:1.2;">{name}</div>
+                            <span class="role-pill">{role}</span>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
                 st.write(desc)
 
 
@@ -276,23 +483,19 @@ def main() -> None:
         page_icon="✨",
         layout="wide",
     )
-
-    st.title("Otomatisasi Peningkatan Kualitas Visual & Penghilangan Noise (U-Net)")
-    st.caption(
-        "Deep Learning Image Restoration berbasis U-Net (Encoder-Decoder + Skip Connections) "
-        "dengan evaluasi metrik PSNR & SSIM."
-    )
+    inject_custom_css()
+    render_hero()
 
     with st.sidebar:
         st.header("Konfigurasi Model")
         ckpt_input = st.text_input("Path Checkpoint (.pth)", value=str(DEFAULT_CKPT))
         ckpt_exists = Path(ckpt_input).is_file()
         if ckpt_exists:
-            st.success("Checkpoint ditemukan.")
+            st.success("Checkpoint siap digunakan.")
             _, ckpt, device = load_unet_model(ckpt_input)
             st.info(
-                f"Device: `{device}` | Epoch: `{ckpt.get('epoch', '-')}` | "
-                f"Best Val PSNR: `{ckpt.get('val_psnr', 0.0):.2f} dB`"
+                f"Device: `{device}`  \nEpoch terbaik: `{ckpt.get('epoch', '-')}`  \n"
+                f"Val PSNR: `{ckpt.get('val_psnr', 0.0):.2f} dB`"
             )
         else:
             st.warning(
@@ -300,9 +503,10 @@ def main() -> None:
                 "lalu simpan `best_unet.pth` ke folder `checkpoints/`."
             )
 
+        st.divider()
         compare_classical = st.selectbox(
             "Bandingkan dengan Filter Konvensional",
-            ["Tidak ada", "Gaussian Filter", "Median Filter"],
+            ["Gaussian Filter", "Median Filter", "Tidak ada"],
         )
         max_dim = st.slider(
             "Resize sisi terpanjang saat inferensi (px, 0 = ukuran asli)",
@@ -311,6 +515,13 @@ def main() -> None:
             value=768,
             step=128,
         )
+        with st.expander("Panduan Demo Cepat"):
+            st.markdown(
+                "1. Unggah foto noisy (PNG/JPG/BMP).\n"
+                "2. Pilih filter pembanding di atas.\n"
+                "3. (Opsional) Unggah Ground Truth untuk hitung PSNR & SSIM.\n"
+                "4. Klik **Download Hasil Bersih (.png)**."
+            )
 
     tab_demo, tab_arch, tab_team = st.tabs(
         ["✨ Demo Denoising", "🧠 Arsitektur & Hasil", "👥 Tim"]
