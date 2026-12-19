@@ -18,7 +18,8 @@ from src.model import UNetDenoiser, denoise_tensor_padded
 
 DEFAULT_CKPT = Path("checkpoints/best_unet.pth")
 CURVES_IMG = Path("checkpoints/training_curves.png")
-EVAL_GRID_IMG = Path("outputs/evaluation/before_after_grid.png")
+EVAL_GRID_IMG = Path("assets/before_after_grid.png")
+FALLBACK_EVAL_GRID_IMG = Path("outputs/evaluation/before_after_grid.png")
 SAMPLE_TEST_DIR = Path("data/processed/test/noisy")
 SAMPLE_GT_DIR = Path("data/processed/test/gt")
 
@@ -353,15 +354,13 @@ def render_architecture_tab() -> None:
         render_kpi_card("Test SSIM (300 Patch)", "0.9715", "+0.2683 vs Noisy Input")
 
     with st.container(border=True):
-        st.subheader("Cara Kerja Singkat Model")
+        st.subheader("Metode & Ringkasan Implementasi")
         st.markdown(
             """
-1. **Encoder (`64 → 128 → 256 → 512`):** Menangkap pola noise sekaligus fitur struktur gambar secara bertahap.
-2. **Bottleneck (`1024`):** Mengekstraksi representasi fitur paling dalam.
-3. **Decoder + Skip Connections:** Mengembalikan resolusi gambar sambil menjaga detail tepi objek agar tidak blur.
-4. **Residual Output:** Model memprediksi noise yang harus dikurangi, lalu mengembalikannya menjadi citra bersih.
-
-**Ringkasan Training:** Dilatih 30 epoch di Google Colab (GPU T4) pada dataset **SIDD-CC sRGB** (1.400 train / 300 val / 300 test patch) dengan loss gabungan **L1 + SSIM**.
+1. **Arsitektur (`src/model.py`):** U-Net Encoder (`64 → 128 → 256 → 512`), Bottleneck (`1024`), Decoder + *Skip Connections*, dan **Residual Learning** untuk menjaga ketajaman tepi.
+2. **Dataset & Preprocessing (`prepare_sidd_patches.py`):** Dataset **SIDD-CC sRGB** (80 scene) dipecah pada level scene (`70/15/15`) menjadi **1.400 train / 300 val / 300 test** patch (`256 × 256` px).
+3. **Training GPU T4 (`train.py`):** Dilatih 30 epoch (`AdamW`, `CosineAnnealingLR`, loss gabungan `0.85 L1 + 0.15 SSIM` FP32) dengan bobot terbaik di Epoch 27 (`Val PSNR 37.67 dB`).
+4. **Sistem Demo (`app.py`):** Mendukung unggah gambar resolusi bebas dengan *reflection padding* otomatis, perbandingan filter klasik, evaluasi PSNR/SSIM, dan unduh hasil PNG.
             """
         )
 
@@ -379,10 +378,11 @@ def render_architecture_tab() -> None:
             st.subheader("Kurva Training & Validasi (30 Epoch)")
             st.image(str(CURVES_IMG), width="stretch")
 
-    if EVAL_GRID_IMG.is_file():
+    grid_path = EVAL_GRID_IMG if EVAL_GRID_IMG.is_file() else FALLBACK_EVAL_GRID_IMG
+    if grid_path.is_file():
         with st.container(border=True):
-            st.subheader("Contoh Perbandingan Visual (Test Split)")
-            st.image(str(EVAL_GRID_IMG), width="stretch")
+            st.subheader("Perbandingan Visual Test Split (Before–After)")
+            st.image(str(grid_path), width="stretch")
 
 
 def render_team_tab() -> None:
