@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/raw/
+data/processed/
+data/sample_raw/
+outputs/
+checkpoints/last_unet.pth
+checkpoints/previews/
+checkpoints_*/
+*.zip
+*.tmp
+.DS_Store
