@@ -98,20 +98,16 @@ def inject_custom_css() -> None:
             margin-top: 0.15rem;
         }
         .stTabs [data-baseweb="tab-list"] {
-            gap: 0.5rem;
-            background: var(--secondary-background-color);
-            padding: 0.35rem;
-            border-radius: 12px;
-            border: 1px solid rgba(148, 163, 184, 0.2);
+            gap: 0.75rem;
         }
         .stTabs [data-baseweb="tab"] {
-            border-radius: 8px;
-            padding: 0.45rem 1rem;
+            padding: 0.45rem 0.75rem;
             font-weight: 600;
+            background: transparent !important;
         }
         .stTabs [aria-selected="true"] {
-            background: #134074 !important;
-            color: #ffffff !important;
+            background: transparent !important;
+            color: inherit !important;
         }
         .team-header {
             display: flex;
@@ -348,56 +344,28 @@ def render_demo_tab(
 
 
 def render_architecture_tab() -> None:
-    k1, k2, k3, k4 = st.columns(4)
+    k1, k2, k3 = st.columns(3)
     with k1:
-        render_kpi_card("Parameter U-Net", "~31 Juta", "Encoder 64->512 + Bottleneck 1024")
+        render_kpi_card("Arsitektur", "U-Net Residual", "Encoder 64->512 • Bottleneck 1024")
     with k2:
-        render_kpi_card("Best Val PSNR", "37.67 dB", "Tercapai di Epoch 27 / 30")
-    with k3:
         render_kpi_card("Test PSNR (300 Patch)", "41.68 dB", "+9.61 dB vs Noisy Input")
-    with k4:
+    with k3:
         render_kpi_card("Test SSIM (300 Patch)", "0.9715", "+0.2683 vs Noisy Input")
 
-    st.subheader("Alur Arsitektur UNetDenoiser")
-    col_a, col_b = st.columns([3, 2])
-    with col_a:
-        st.code(
-            """Input RGB (3 x H x W)
-  │  [Reflection Pad ke kelipatan 16 saat inferensi]
-  ▼
-Encoder 1 : DoubleConv (3 -> 64)    + MaxPool2d(2) ──┐ skip 1
-Encoder 2 : DoubleConv (64 -> 128)  + MaxPool2d(2) ──┼──┐ skip 2
-Encoder 3 : DoubleConv (128 -> 256) + MaxPool2d(2) ──┼──┼──┐ skip 3
-Encoder 4 : DoubleConv (256 -> 512) + MaxPool2d(2) ──┼──┼──┼──┐ skip 4
-  ▼                                                  │  │  │  │
-Bottleneck: DoubleConv (512 -> 1024)                 │  │  │  │
-  ▼                                                  │  │  │  │
-Decoder 4 : ConvTranspose2d + cat(skip 4) + DoubleConv(512) ◄─┘
-Decoder 3 : ConvTranspose2d + cat(skip 3) + DoubleConv(256) ◄─┘
-Decoder 2 : ConvTranspose2d + cat(skip 2) + DoubleConv(128) ◄─┘
-Decoder 1 : ConvTranspose2d + cat(skip 1) + DoubleConv(64)  ◄─┘
-  ▼
-Head      : Conv2d 1x1 (64 -> 3, zero-init)
-  ▼
-Residual  : clamp(Input + Prediksi Residual, 0.0, 1.0)""",
-            language="text",
-        )
-    with col_b:
-        with st.container(border=True):
-            st.markdown("**Konfigurasi Training (Google Colab Tesla T4)**")
-            st.markdown(
-                """
-- **Dataset:** SIDD-CC sRGB (80 scene)
-- **Scene-Level Split:** 70% Train (1.400) / 15% Val (300) / 15% Test (300)
-- **Patch Size:** `256 x 256` px
-- **Augmentasi:** Flip H/V & Rotasi 90°/180°/270° sinkron
-- **Loss Function:** `0.85 * L1 + 0.15 * SSIMLoss` (FP32)
-- **Optimizer:** `AdamW` (`lr=2e-4`, `weight_decay=1e-4`)
-- **Scheduler:** `CosineAnnealingLR` (30 epoch, `batch_size=16`)
-                """
-            )
+    with st.container(border=True):
+        st.subheader("Cara Kerja Singkat Model")
+        st.markdown(
+            """
+1. **Encoder (`64 → 128 → 256 → 512`):** Menangkap pola noise sekaligus fitur struktur gambar secara bertahap.
+2. **Bottleneck (`1024`):** Mengekstraksi representasi fitur paling dalam.
+3. **Decoder + Skip Connections:** Mengembalikan resolusi gambar sambil menjaga detail tepi objek agar tidak blur.
+4. **Residual Output:** Model memprediksi noise yang harus dikurangi, lalu mengembalikannya menjadi citra bersih.
 
-    st.subheader("Benchmark Kuantitatif (300 Test Patch SIDD-CC)")
+**Ringkasan Training:** Dilatih 30 epoch di Google Colab (GPU T4) pada dataset **SIDD-CC sRGB** (1.400 train / 300 val / 300 test patch) dengan loss gabungan **L1 + SSIM**.
+            """
+        )
+
+    st.subheader("Hasil Pengujian (300 Test Patch SIDD-CC)")
     eval_rows = [
         {"Metode": "Noisy Input (Baseline)", "PSNR (dB)": 32.07, "SSIM": 0.7032, "Selisih PSNR": "-"},
         {"Metode": "Gaussian Filter (5x5)", "PSNR (dB)": 36.88, "SSIM": 0.9001, "Selisih PSNR": "+4.81 dB"},
@@ -422,8 +390,7 @@ def render_team_tab() -> None:
         st.markdown(
             """
 **Mata Kuliah:** Deep Learning — TA 2026/2027  
-**Judul Proyek:** Otomatisasi Peningkatan Kualitas Visual dan Penghilangan Noise Berbasis Deep Learning (U-Net)  
-**Repository GitHub:** https://github.com/fadligg/unet-image-denoising
+**Judul Proyek:** Otomatisasi Peningkatan Kualitas Visual dan Penghilangan Noise Berbasis Deep Learning (U-Net)
             """
         )
 
